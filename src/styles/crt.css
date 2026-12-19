@@ -1,0 +1,117 @@
+/* ==========================================================================
+   MAYANK_OS v2.6 — Halftone Sunset Workstation Theme & Hard Window Chrome
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #f3dfc1;
+  --bg-surface: #f7f6f2;
+  --bg-surface-alt: #e9e4d8;
+  --bg-bar: #f7f6f2;
+  --bg-title-active: #1a4bd6;
+  --bg-title-inactive: #dbd7cc;
+  --text-title-active: #ffffff;
+  --text-title-inactive: #54514a;
+  --title-hatch: rgba(255, 255, 255, 0.22);
+  --title-hatch-inactive: rgba(26, 26, 26, 0.14);
+  --text-primary: #1a1a1a;
+  --text-muted: #524f47;
+  --border-color: #1a1a1a;
+  --border-subtle: rgba(26, 26, 26, 0.18);
+  --shadow-color: #1a1a1a;
+  --shadow-inactive: rgba(26, 26, 26, 0.35);
+  --accent-vermilion: #e04f26;
+  --accent-green: #1e8e3e;
+  --accent-cobalt: #1a4bd6;
+  --accent-amber: #c47412;
+  --terminal-bg: #141413;
+  --terminal-fg: #ebe6d9;
+  --terminal-accent: #f0b44a;
+  --terminal-muted: #8f897b;
+  --watermark-stroke: rgba(224, 79, 38, 0.22);
+}
+
+/* Default Workstation Wallpaper: Halftone Sunset */
+.desktop-grid {
+  background-color: #f3dfc1;
+  background-image:
+    radial-gradient(rgba(224, 79, 38, 0.24) 1.4px, transparent 1.4px),
+    linear-gradient(180deg, rgba(243, 223, 193, 0.35) 0%, rgba(224, 79, 38, 0.14) 100%),
+    linear-gradient(to right, rgba(26, 26, 26, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 26, 26, 0.05) 1px, transparent 1px);
+  background-size: 14px 14px, 100% 100%, 84px 84px, 84px 84px;
+}
+
+/* Outlined background desktop watermark */
+.desktop-watermark-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--watermark-stroke);
+  letter-spacing: 0.08em;
+}
+
+/* Hard Window Chrome: crisp 1.5px border + flat offset shadow */
+.retro-window {
+  background-color: #f7f6f2;
+  border: 1.5px solid #1a1a1a;
+  box-shadow: 5px 5px 0px #1a1a1a;
+}
+
+.retro-window--inactive {
+  border-color: #5b5851;
+  box-shadow: 3px 3px 0px rgba(26, 26, 26, 0.32);
+}
+
+.retro-window--maximized {
+  box-shadow: 0px 0px 0px transparent;
+}
+
+/* Diagonal retro hatch lines inside window title bars */
+.titlebar-hatch-active {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 4px,
+    var(--title-hatch) 4px,
+    var(--title-hatch) 5.5px
+  );
+}
+
+.titlebar-hatch-inactive {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 4px,
+    var(--title-hatch-inactive) 4px,
+    var(--title-hatch-inactive) 5.5px
+  );
+}
+
+/* Tactile 3D beveled retro button press */
+.os-bevel {
+  box-shadow: 2px 2px 0px var(--shadow-color);
+  transition: transform 110ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 110ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.os-bevel:hover {
+  transform: translate(-0.5px, -0.5px);
+  box-shadow: 3px 3px 0px var(--shadow-color);
+}
+
+.os-bevel:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px transparent;
+}
+
+/* Custom Retro Selection Highlight */
+::selection {
+  background-color: #1a4bd6;
+  color: #f7f6f2;
+}
+
+/* Crisp screen-edge window snap preview outline */
+.snap-preview-box {
+  border: 1.5px dashed #1a4bd6;
+  background-color: rgba(26, 75, 214, 0.08);
+}
