@@ -3,10 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+
   html,
   body,
   #root {
-    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     padding: 0;
   }
@@ -18,12 +20,39 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
   }
 
   ::selection {
     background-color: #1a4bd6;
     color: #f7f6f2;
   }
+}
+
+/* Dynamic viewport height with 100vh fallback for mobile browser chrome */
+.shell-dvh {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.desktop-main-dvh {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Smooth momentum scrolling inside mobile window sheets */
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide scrollbars cleanly for horizontal mobile tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Mechanical retro scrollbars */
@@ -48,11 +77,13 @@
 
 /* Snappy status pulse */
 @keyframes status-pulse {
+
   0%,
   100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.45;
     transform: scale(0.9);
@@ -69,6 +100,7 @@
     opacity: 0;
     transform: scale(0.95) translateY(5px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -81,6 +113,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .window-enter,
   .status-dot-pulse,
   .widget-marquee,
@@ -94,6 +127,7 @@
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-52%);
   }
@@ -106,10 +140,12 @@
 
 /* AUDIO.SYS 5-bar equalizer */
 @keyframes eq-bounce {
+
   0%,
   100% {
     height: 4px;
   }
+
   50% {
     height: 18px;
   }
@@ -118,15 +154,19 @@
 .eq-bar-0 {
   animation: eq-bounce 520ms ease-in-out infinite;
 }
+
 .eq-bar-1 {
   animation: eq-bounce 680ms ease-in-out 120ms infinite;
 }
+
 .eq-bar-2 {
   animation: eq-bounce 460ms ease-in-out 60ms infinite;
 }
+
 .eq-bar-3 {
   animation: eq-bounce 740ms ease-in-out 200ms infinite;
 }
+
 .eq-bar-4 {
   animation: eq-bounce 580ms ease-in-out 90ms infinite;
 }
@@ -137,9 +177,11 @@
     background: #ffffff !important;
     color: #111111 !important;
   }
+
   .no-print {
     display: none !important;
   }
+
   .print-only-resume {
     position: static !important;
     box-shadow: none !important;

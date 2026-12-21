@@ -280,25 +280,30 @@ export const Window: React.FC<WindowProps> = ({
     color: isActive ? 'var(--text-title-active)' : 'var(--text-title-inactive)',
   };
 
-  // Mobile stacked layout fallback (<768px)
+  // Mobile near full-screen sheet layout (<768px): drag & resize disabled
   if (isMobile) {
     return (
       <section
+        role="dialog"
         aria-label={win.title}
         onPointerDown={() => onFocus(win.id)}
-        className={`retro-window window-enter w-full flex flex-col ${
-          isActive ? '' : 'retro-window--inactive'
-        } ${win.id === 'resume' ? 'print-only-resume' : ''}`}
+        style={{
+          zIndex: win.zIndex,
+          bottom: 'calc(48px + env(safe-area-inset-bottom, 0px))',
+        }}
+        className={`retro-window window-enter fixed inset-x-2 top-[40px] flex flex-col overflow-hidden ${
+          win.id === 'resume' ? 'print-only-resume' : ''
+        }`}
       >
         <div
           style={titleBarStyle}
-          className="flex items-center justify-between px-2.5 h-8 border-b-[1.5px] border-line shrink-0 gap-2"
+          className="flex items-center justify-between px-2.5 h-10 border-b-[1.5px] border-line shrink-0 gap-2 select-none"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`w-2.5 h-2.5 shrink-0 border ${
                 isActive
-                  ? 'bg-[#E04F26] border-white/80'
+                  ? 'bg-[#38C963] border-white/90'
                   : 'bg-surface-alt border-line-subtle'
               }`}
               aria-hidden="true"
@@ -319,26 +324,26 @@ export const Window: React.FC<WindowProps> = ({
             <button
               type="button"
               onClick={() => onMinimize(win.id)}
-              className={isActive ? controlBtnActiveClass : controlBtnInactiveClass}
+              className="w-8 h-8 flex items-center justify-center border-[1.5px] border-[#1A1A1A] bg-[#F7F6F2] text-[#1A1A1A] shadow-[1.5px_1.5px_0px_#1A1A1A] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all duration-100"
               aria-label={`Minimize ${win.title}`}
-              title="Minimize"
+              title="Minimize to desktop"
             >
-              <Minus className="w-2.5 h-2.5" strokeWidth={2.5} />
+              <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
             <button
               type="button"
               onClick={() => onClose(win.id)}
-              className={`${
-                isActive ? controlBtnActiveClass : controlBtnInactiveClass
-              } hover:!bg-[#E04F26] hover:!text-white hover:!border-[#1A1A1A]`}
+              className="w-8 h-8 flex items-center justify-center border-[1.5px] border-[#1A1A1A] bg-[#E04F26] text-white shadow-[1.5px_1.5px_0px_#1A1A1A] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none transition-all duration-100"
               aria-label={`Close ${win.title}`}
               title="Close"
             >
-              <X className="w-2.5 h-2.5" strokeWidth={2.5} />
+              <X className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-auto min-h-0">{children}</div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 mobile-scroll">
+          {children}
+        </div>
       </section>
     );
   }

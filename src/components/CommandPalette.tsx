@@ -185,14 +185,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-[1200] flex items-start justify-center pt-[14vh] px-4 bg-black/35"
+      className="no-print fixed inset-0 z-[1200] flex items-start justify-center pt-[10vh] sm:pt-[14vh] px-3 sm:px-4 bg-black/35"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
     >
       <div
-        className="retro-window window-enter w-full max-w-[540px] overflow-hidden"
+        className="retro-window window-enter w-full max-w-[540px] max-h-[82dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
@@ -224,7 +224,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Results */}
-        <div className="max-h-[320px] overflow-y-auto divide-y divide-line-subtle">
+        <div className="flex-1 min-h-0 max-h-[320px] overflow-y-auto divide-y divide-line-subtle">
           {filtered.length === 0 ? (
             <div className="px-4 py-8 text-center font-mono text-[11px] text-muted">
               NO MATCHING COMMAND FOR &quot;{query}&quot;

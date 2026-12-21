@@ -361,7 +361,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
             autoCapitalize="off"
             spellCheck={false}
             aria-label="Terminal command input"
-            className="flex-1 bg-transparent border-none outline-none font-mono text-[13px] p-0"
+            className="min-w-0 flex-1 bg-transparent border-none outline-none font-mono text-[13px] p-0"
             style={{ color: 'var(--terminal-fg)', caretColor: 'var(--terminal-accent)' }}
           />
         </div>

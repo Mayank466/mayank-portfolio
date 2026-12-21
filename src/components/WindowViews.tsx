@@ -160,7 +160,7 @@ export const StackView: React.FC = () => {
         <span className="text-muted">REV 2.6</span>
       </div>
 
-      <div className="p-4 space-y-4 overflow-y-auto flex-1">
+      <div className="p-4 space-y-4 overflow-y-auto flex-1 min-h-0 mobile-scroll">
         {STACK_CATEGORIES.map((category) => (
           <section key={category.id} className="border-[1.5px] border-line bg-surface">
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-line bg-surface-alt font-mono text-[11.5px]">
@@ -435,7 +435,7 @@ export const ResumeView: React.FC = () => {
 
       {/* Faithful A4 resume sheet */}
       <div className="flex-1 overflow-y-auto p-3 sm:p-5">
-        <article className="max-w-[740px] mx-auto bg-white text-[#1A1A1A] border-[1.5px] border-[#1A1A1A] px-6 py-6 sm:px-8 sm:py-7 shadow-os-sm font-sans text-[12.5px] leading-[1.48]">
+        <article className="max-w-[740px] mx-auto bg-white text-[#1A1A1A] border-[1.5px] border-[#1A1A1A] px-4 py-5 sm:px-8 sm:py-7 shadow-os-sm font-sans text-[12.5px] leading-[1.48] overflow-hidden">
           {/* Header */}
           <header className="flex items-start justify-between gap-4 pb-2.5 mb-2.5">
             <div className="min-w-0">
@@ -449,7 +449,7 @@ export const ResumeView: React.FC = () => {
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-[#222]">
                 <a
                   href={`mailto:${RESUME_DATA.email}`}
-                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6]"
+                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6] break-all min-w-0"
                 >
                   <Mail className="w-3 h-3 shrink-0" />
                   <span>{RESUME_DATA.email}</span>
@@ -469,7 +469,7 @@ export const ResumeView: React.FC = () => {
                   href={RESUME_DATA.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6]"
+                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6] break-all min-w-0"
                 >
                   <Github className="w-3 h-3 shrink-0" />
                   <span>{RESUME_DATA.githubUrl}</span>
@@ -479,7 +479,7 @@ export const ResumeView: React.FC = () => {
                   href={RESUME_DATA.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6]"
+                  className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#1A4BD6] break-all min-w-0"
                 >
                   <Linkedin className="w-3 h-3 shrink-0" />
                   <span>{RESUME_DATA.linkedinUrl}</span>

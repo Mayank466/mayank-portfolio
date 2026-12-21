@@ -11,6 +11,7 @@ import { DesktopIcon } from './components/DesktopIcon';
 import { Window, type WindowState } from './components/Window';
 import { Dock } from './components/Dock';
 import { CommandPalette } from './components/CommandPalette';
+import { BootScreen } from './components/BootScreen';
 import { ClockWidget } from './components/widgets/ClockWidget';
 import { AudioWidget } from './components/widgets/AudioWidget';
 import {
@@ -39,6 +40,8 @@ import {
 function buildInitialWindows(): WindowState[] {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  // On mobile (<768px), start with windows minimized to the dock so Desktop & Widgets appear first
+  const startMinimizedOnMobile = vw < 768;
 
   // Responsive initial placement so both WELCOME.TXT and PROJECTS/ read clearly on load
   const welcomeW = Math.min(480, Math.max(390, vw * 0.36));
@@ -68,7 +71,7 @@ function buildInitialWindows(): WindowState[] {
       minHeight: 455,
       zIndex: 11,
       isOpen: true,
-      isMinimized: false,
+      isMinimized: startMinimizedOnMobile,
       isMaximized: false,
     },
     {
@@ -83,7 +86,7 @@ function buildInitialWindows(): WindowState[] {
       minHeight: 360,
       zIndex: 10,
       isOpen: true,
-      isMinimized: false,
+      isMinimized: startMinimizedOnMobile,
       isMaximized: false,
     },
     {
@@ -185,6 +188,18 @@ function buildInitialWindows(): WindowState[] {
 export function App() {
   const [windows, setWindows] = useState<WindowState[]>(() => buildInitialWindows());
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [showBoot, setShowBoot] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        sessionStorage.setItem('mynkdesk_booted', 'true');
+        return false;
+      }
+      return sessionStorage.getItem('mynkdesk_booted') !== 'true';
+    } catch {
+      return false;
+    }
+  });
   const [sfxEnabled, setSfxEnabled] = useState<boolean>(() => isSoundEnabled());
   const [stickyState, setStickyState] = useState<StickyNoteState>(() =>
     loadStickyNoteState()
@@ -222,9 +237,19 @@ export function App() {
     return () => window.removeEventListener('pointerdown', onFirstGesture);
   }, []);
 
+  const handleBootComplete = useCallback(() => {
+    setShowBoot(false);
+    try {
+      sessionStorage.setItem('mynkdesk_booted', 'true');
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
+
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showBoot) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandOpen((prev) => !prev);
@@ -232,7 +257,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [showBoot]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -320,12 +345,12 @@ export function App() {
         prev.map((w) =>
           w.id === id
             ? {
-                ...w,
-                width,
-                height,
-                ...(typeof x === 'number' ? { x } : {}),
-                ...(typeof y === 'number' ? { y } : {}),
-              }
+              ...w,
+              width,
+              height,
+              ...(typeof x === 'number' ? { x } : {}),
+              ...(typeof y === 'number' ? { y } : {}),
+            }
             : w
         )
       );
@@ -415,7 +440,7 @@ export function App() {
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
-      if (isTyping || isCommandOpen) return;
+      if (showBoot || isTyping || isCommandOpen) return;
 
       if (e.key === 'Escape' && activeWindowId) {
         e.preventDefault();
@@ -433,7 +458,7 @@ export function App() {
     };
     window.addEventListener('keydown', onNavKey);
     return () => window.removeEventListener('keydown', onNavKey);
-  }, [isCommandOpen, activeWindowId, closeWindow, tileOpenWindows]);
+  }, [showBoot, isCommandOpen, activeWindowId, closeWindow, tileOpenWindows]);
 
   const handleTaskClick = useCallback(
     (id: WindowId) => {
@@ -451,6 +476,12 @@ export function App() {
     },
     [windows, activeWindowId, focusWindow, minimizeWindow, isMobile]
   );
+
+  const showDesktopMobile = useCallback(() => {
+    setWindows((prev) =>
+      prev.map((w) => (w.isOpen ? { ...w, isMinimized: true } : w))
+    );
+  }, []);
 
   const renderWindowContent = (win: WindowState): React.ReactNode => {
     if (win.id === 'welcome') return <WelcomeView onOpenWindow={openWindow} />;
@@ -477,15 +508,16 @@ export function App() {
     return null;
   };
 
-  // On mobile, sort visible windows so the most recently focused stays accessible while WELCOME & PROJECTS lead nicely
-  const orderedMobileWindows = useMemo(() => {
-    return windows
-      .filter((w) => w.isOpen && !w.isMinimized)
-      .sort((a, b) => b.zIndex - a.zIndex);
-  }, [windows]);
+  const activeMobileWindow = useMemo<WindowState | null>(() => {
+    if (!isMobile || !activeWindowId) return null;
+    return windows.find((w) => w.id === activeWindowId && w.isOpen && !w.isMinimized) ?? null;
+  }, [isMobile, windows, activeWindowId]);
 
   return (
-    <div className="desktop-grid min-h-screen w-full relative overflow-x-hidden">
+    <div className="desktop-grid shell-dvh w-full relative overflow-x-hidden">
+      {/* One-time-per-session minimal pixel Pac-Man boot screen */}
+      {showBoot && <BootScreen onComplete={handleBootComplete} />}
+
       {/* Fixed Top OS Menu Bar */}
       <TopBar
         sfxEnabled={sfxEnabled}
@@ -496,7 +528,14 @@ export function App() {
 
       {/* Desktop Surface */}
       <main
-        className={`pt-8 pb-[52px] min-h-screen ${isMobile ? 'px-3 space-y-3' : 'relative overflow-hidden h-screen'
+        style={
+          isMobile
+            ? { paddingBottom: 'calc(64px + env(safe-area-inset-bottom, 0px))' }
+            : undefined
+        }
+        className={`pt-8 ${isMobile
+          ? 'px-3 space-y-4 overflow-x-hidden min-h-[100dvh]'
+          : 'relative overflow-hidden desktop-main-dvh pb-[52px]'
           }`}
       >
         {/* Giant faint outlined background watermark behind desktop icons & windows */}
@@ -544,7 +583,7 @@ export function App() {
           aria-label="Desktop shortcuts"
           className={
             isMobile
-              ? 'no-print flex items-center gap-1 overflow-x-auto pb-2 pt-2 border-b border-line-subtle'
+              ? 'no-print grid grid-cols-3 gap-2 pt-3'
               : 'no-print fixed top-11 left-3 z-[5] flex flex-col gap-2'
           }
         >
@@ -562,39 +601,62 @@ export function App() {
           })}
         </aside>
 
+        {/* Mobile Desk Widgets + Inline WELCOME.TXT below in scrollable home view */}
+        {isMobile && (
+          <>
+            <div className="no-print grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <ClockWidget />
+              <AudioWidget sfxEnabled={sfxEnabled} />
+            </div>
+
+            <section
+              aria-label="WELCOME.TXT"
+              className="retro-window w-full overflow-hidden mb-3"
+            >
+              <div
+                style={{
+                  backgroundColor: 'var(--bg-title-active)',
+                  color: 'var(--text-title-active)',
+                }}
+                className="flex items-center justify-between px-2.5 h-9 border-b-[1.5px] border-line gap-2 select-none"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 shrink-0 border bg-[#38C963] border-white/90"
+                    aria-hidden="true"
+                  />
+                  <h2 className="font-mono text-[12px] font-bold tracking-wider uppercase truncate">
+                    WELCOME.TXT
+                  </h2>
+                </div>
+                <div className="flex-1 h-3.5 titlebar-hatch-active" aria-hidden="true" />
+                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 uppercase border border-white/45 bg-black/20 text-white shrink-0">
+                  README
+                </span>
+              </div>
+              <WelcomeView onOpenWindow={openWindow} />
+            </section>
+          </>
+        )}
+
         {/* Windows Layer */}
         {isMobile ? (
-          <div className="space-y-4 pt-1 pb-4">
-            {orderedMobileWindows.length === 0 ? (
-              <div className="border-[1.5px] border-line bg-surface p-6 text-center shadow-os font-mono text-[12px] space-y-3">
-                <p className="text-muted">ALL WINDOWS CLOSED.</p>
-                <button
-                  type="button"
-                  onClick={resetLayout}
-                  className="px-3 py-1.5 border border-line bg-ink text-surface font-bold"
-                >
-                  RESTORE DEFAULT DESKTOP
-                </button>
-              </div>
-            ) : (
-              orderedMobileWindows.map((win) => (
-                <Window
-                  key={win.id}
-                  win={win}
-                  isActive={activeWindowId === win.id}
-                  isMobile
-                  onFocus={focusWindow}
-                  onClose={closeWindow}
-                  onMinimize={minimizeWindow}
-                  onToggleMaximize={toggleMaximize}
-                  onMove={moveWindow}
-                  onResize={resizeWindow}
-                >
-                  {renderWindowContent(win)}
-                </Window>
-              ))
-            )}
-          </div>
+          activeMobileWindow ? (
+            <Window
+              key={activeMobileWindow.id}
+              win={activeMobileWindow}
+              isActive
+              isMobile
+              onFocus={focusWindow}
+              onClose={closeWindow}
+              onMinimize={minimizeWindow}
+              onToggleMaximize={toggleMaximize}
+              onMove={moveWindow}
+              onResize={resizeWindow}
+            >
+              {renderWindowContent(activeMobileWindow)}
+            </Window>
+          ) : null
         ) : (
           windows.map((win) => (
             <Window
@@ -619,10 +681,13 @@ export function App() {
       <Dock
         windows={windows}
         activeWindowId={activeWindowId}
+        isMobile={isMobile}
         stickyHidden={!stickyState.isVisible}
         onShowSticky={() =>
           setStickyState((prev) => ({ ...prev, isVisible: true, isMinimized: false }))
         }
+        onShowDesktop={showDesktopMobile}
+        onOpenWindow={openWindow}
         onOpenCommandPalette={() => setIsCommandOpen(true)}
         onTaskClick={handleTaskClick}
         onResetLayout={resetLayout}

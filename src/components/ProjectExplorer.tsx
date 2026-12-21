@@ -18,7 +18,7 @@ const ProjectPreviewBanner: React.FC<{ project: ProjectItem }> = ({ project }) =
   switch (project.id) {
     case 'devsummit-2026':
       return (
-        <div className="relative h-[86px] w-full bg-[#E04F26] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3.5">
+        <div className="relative h-[86px] shrink-0 w-full bg-[#E04F26] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3.5">
           {/* Retro 80s perspective grid floor */}
           <div
             aria-hidden="true"
@@ -58,7 +58,7 @@ const ProjectPreviewBanner: React.FC<{ project: ProjectItem }> = ({ project }) =
 
     case 'dsvisualizer':
       return (
-        <div className="relative h-[78px] w-full bg-[#1A4BD6] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
+        <div className="relative h-[78px] shrink-0 w-full bg-[#1A4BD6] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -96,7 +96,7 @@ const ProjectPreviewBanner: React.FC<{ project: ProjectItem }> = ({ project }) =
 
     case 'n8n-incident-triage':
       return (
-        <div className="relative h-[78px] w-full bg-[#E04F26] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
+        <div className="relative h-[78px] shrink-0 w-full bg-[#E04F26] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -139,7 +139,7 @@ const ProjectPreviewBanner: React.FC<{ project: ProjectItem }> = ({ project }) =
 
     case 'genai-telegram-bot':
       return (
-        <div className="relative h-[78px] w-full bg-[#1E8E3E] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
+        <div className="relative h-[78px] shrink-0 w-full bg-[#1E8E3E] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -176,7 +176,7 @@ const ProjectPreviewBanner: React.FC<{ project: ProjectItem }> = ({ project }) =
 
     default:
       return (
-        <div className="relative h-[78px] w-full bg-[#24231F] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
+        <div className="relative h-[78px] shrink-0 w-full bg-[#24231F] border-b-[1.5px] border-line overflow-hidden flex items-center justify-between px-3">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
@@ -228,7 +228,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({ onOpenWindow }
   return (
     <div className="flex flex-col h-full bg-surface">
       {/* Explorer Path Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b-[1.5px] border-line bg-surface-alt font-mono text-[11.5px]">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b-[1.5px] border-line bg-surface-alt font-mono text-[11.5px]">
         <div className="flex items-center gap-1.5 text-ink font-semibold">
           <Folder className="w-3.5 h-3.5 text-vermilion" />
           <span>/MAYANK_OS/PROJECTS</span>
@@ -252,8 +252,8 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({ onOpenWindow }
         </div>
       </div>
 
-      {/* Folder Grid — span featured 1st card when showing ALL so 5 items stay balanced */}
-      <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 overflow-y-auto flex-1">
+      {/* Folder Grid — auto-rows-max prevents flex/grid compression so cards always scroll at full height */}
+      <div className="p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-2 auto-rows-max content-start gap-3.5 overflow-y-auto overflow-x-hidden flex-1 min-h-0 mobile-scroll">
         {visibleProjects.map((project, idx) => {
           const spanFull = filter === 'ALL' && idx === 0 && visibleProjects.length % 2 === 1;
           return (
@@ -261,7 +261,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({ onOpenWindow }
               key={project.id}
               type="button"
               onClick={() => onOpenWindow(`project:${project.id}`)}
-              className={`os-bevel group text-left flex flex-col justify-between bg-surface border-[1.5px] border-line overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
+              className={`os-bevel group text-left flex flex-col w-full bg-surface border-[1.5px] border-line overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
                 spanFull ? 'sm:col-span-2' : ''
               }`}
             >
@@ -328,9 +328,10 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({ onOpenWindow }
       </div>
 
       {/* Footer status */}
-      <div className="px-3 py-1.5 border-t-[1.5px] border-line bg-surface-alt font-mono text-[11px] text-muted flex items-center justify-between shrink-0">
-        <span>CLICK ANY ITEM TO OPEN INSPECTION WINDOW</span>
-        <span>SORT: FEATURED</span>
+      <div className="px-3 py-1.5 border-t-[1.5px] border-line bg-surface-alt font-mono text-[10.5px] sm:text-[11px] text-muted flex items-center justify-between gap-2 shrink-0">
+        <span className="hidden sm:inline">CLICK ANY ITEM TO OPEN INSPECTION WINDOW</span>
+        <span className="sm:hidden">TAP A CARD TO INSPECT</span>
+        <span className="shrink-0">SORT: FEATURED</span>
       </div>
     </div>
   );
@@ -398,7 +399,7 @@ export const ProjectDetailView: React.FC<{ project: ProjectItem }> = ({ project 
       </div>
 
       {/* Tab Body */}
-      <div className="p-4 space-y-4 overflow-y-auto flex-1">
+      <div className="p-4 space-y-4 overflow-y-auto overflow-x-hidden flex-1 min-h-0 mobile-scroll">
         {tab === 'overview' ? (
           <>
             <p className="text-[14.5px] text-ink/90 leading-relaxed">

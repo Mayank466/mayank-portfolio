@@ -229,7 +229,7 @@ export const AudioWidget: React.FC<AudioWidgetProps> = ({ sfxEnabled }) => {
   return (
     <section
       aria-label="Mini Lo-Fi Audio Player"
-      className="w-[188px] retro-window font-mono select-none"
+      className="w-full md:w-[188px] retro-window font-mono select-none"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-2 h-6 border-b-[1.5px] border-line bg-cobalt text-white text-[9.5px]">

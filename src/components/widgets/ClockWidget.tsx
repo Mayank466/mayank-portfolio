@@ -36,7 +36,7 @@ const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export const ClockWidget: React.FC = () => {
   const [now, setNow] = useState<Date>(() => new Date());
-  const [calOpen, setCalOpen] = useState(false);
+  const [calOpen, setCalOpen] = useState(true);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -58,7 +58,7 @@ export const ClockWidget: React.FC = () => {
   return (
     <section
       aria-label="IST Clock and Mini Calendar"
-      className="w-[188px] retro-window font-mono select-none"
+      className="w-full md:w-[188px] retro-window font-mono select-none"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-2 h-6 border-b-[1.5px] border-line bg-ink text-surface text-[9.5px]">
